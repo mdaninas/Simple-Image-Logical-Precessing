@@ -24,4 +24,4 @@ Proyek ini dibuat untuk memenuhi Ujian Akhir Semester (UAS) pada mata kuliah Pen
 
 - Export Feature: Fitur untuk mengunduh dan menyimpan hasil pemrosesan langsung ke dalam format berkas PNG.
 
-Dibuat untuk tujuan akademis - 2024
+Dibuat untuk tujuan akademis - 2026
