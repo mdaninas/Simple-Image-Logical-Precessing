@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operasi Logika Citra Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; 
+            color: #e2e8f0;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background-image: 
+                linear-gradient(45deg, #1e293b 25%, transparent 25%), 
+                linear-gradient(-45deg, #1e293b 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1e293b 75%), 
+                linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            background-color: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #334155;
+            transition: all 0.3s ease;
+        }
+
+        .canvas-wrapper:hover {
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .canvas-wrapper.active {
+            border-style: solid;
+            border-color: #6366f1;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        .btn-tech {
+            position: relative;
+            overflow: hidden;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            transition: all 0.2s;
+        }
+        
+        .btn-tech:hover {
+            transform: translateY(-2px);
+            color: white;
+            border-color: currentColor;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .btn-tech:active {
+            transform: translateY(0);
+        }
+
+        .hover-blue:hover { color: #60a5fa; box-shadow: 0 0 10px rgba(96, 165, 250, 0.2); }
+        .hover-rose:hover { color: #fb7185; box-shadow: 0 0 10px rgba(251, 113, 133, 0.2); }
+        .hover-amber:hover { color: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden bg-[#0f172a] p-4 flex gap-4 text-sm">
+
+    <aside class="w-[400px] flex-shrink-0 flex flex-col gap-4 h-full">
+        
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-lg">
+            <div class="flex items-center gap-2 mb-1">
+                <div class="h-2 w-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                <span class="text-[10px] font-mono text-indigo-400 tracking-widest uppercase">Image Logical Processing</span>
+            </div>
+            <h1 class="text-xl font-bold text-white tracking-tight">Logical Processing</h1>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 h-[200px]">
+            <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 flex flex-col h-full relative group">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="font-bold text-white flex items-center gap-1 text-xs">
+                        <span class="bg-indigo-600 w-4 h-4 flex items-center justify-center rounded text-[10px]">A</span>
+                        INPUT A
+                    </label>
+                    <span id="resA" class="font-mono text-[8px] text-indigo-300 bg-indigo-900/30 px-1 rounded">EMPTY</span>
+                </div>
+                <input type="file" id="uploadA" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                <div class="canvas-wrapper flex-1 group-hover:bg-slate-800 transition-colors" id="containerA">
+                    <canvas id="canvasA"></canvas>
+                    <div id="placeholderA" class="text-center pointer-events-none absolute">
+                        <svg class="w-6 h-6 mx-auto text-slate-600 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <span class="text-[10px] text-slate-500 font-mono">UPLOAD A</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 flex flex-col h-full relative group">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="font-bold text-white flex items-center gap-1 text-xs">
+                        <span class="bg-indigo-600 w-4 h-4 flex items-center justify-center rounded text-[10px]">B</span>
+                        INPUT B
+                    </label>
+                    <span id="resB" class="font-mono text-[8px] text-indigo-300 bg-indigo-900/30 px-1 rounded">EMPTY</span>
+                </div>
+                <input type="file" id="uploadB" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                <div class="canvas-wrapper flex-1 group-hover:bg-slate-800 transition-colors" id="containerB">
+                    <canvas id="canvasB"></canvas>
+                    <div id="placeholderB" class="text-center pointer-events-none absolute">
+                        <svg class="w-6 h-6 mx-auto text-slate-600 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <span class="text-[10px] text-slate-500 font-mono">UPLOAD B</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-xl flex-1 overflow-y-auto">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 border-b border-slate-700 pb-2">Control Panel</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-2">BASIC LOGIC</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="process('AND')" class="btn-tech hover-blue py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">AND</span><span class="text-[8px] opacity-60 font-mono">A&B</span>
+                        </button>
+                        <button onclick="process('OR')" class="btn-tech hover-blue py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">OR</span><span class="text-[8px] opacity-60 font-mono">A|B</span>
+                        </button>
+                        <button onclick="process('XOR')" class="btn-tech hover-blue py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">XOR</span><span class="text-[8px] opacity-60 font-mono">A^B</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-2">INVERTED</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="process('NAND')" class="btn-tech hover-rose py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">NAND</span><span class="text-[8px] opacity-60 font-mono">!(A&B)</span>
+                        </button>
+                        <button onclick="process('NOR')" class="btn-tech hover-rose py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">NOR</span><span class="text-[8px] opacity-60 font-mono">!(A|B)</span>
+                        </button>
+                        <button onclick="process('XNOR')" class="btn-tech hover-rose py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">XNOR</span><span class="text-[8px] opacity-60 font-mono">A==B</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-2">UNARY</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="process('NOT_A')" class="btn-tech hover-amber py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">NOT A</span><span class="text-[8px] opacity-60 font-mono">!A</span>
+                        </button>
+                        <button onclick="process('NOT_B')" class="btn-tech hover-amber py-2 rounded-lg flex flex-col items-center">
+                            <span class="font-bold">NOT B</span><span class="text-[8px] opacity-60 font-mono">!B</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </aside>
+
+    <main class="flex-1 bg-slate-900 rounded-3xl border border-slate-800 flex flex-col p-6 shadow-2xl overflow-hidden relative">
+        
+        <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-3">
+                <span class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]"></span>
+                <h2 class="text-lg font-bold text-white tracking-tight">OUTPUT</h2>
+                <span id="opLabel" class="ml-2 px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-xs text-emerald-400 font-bold hidden">WAITING</span>
+            </div>
+            <button id="downloadBtn" onclick="downloadImage()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-all shadow-lg flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                DOWNLOAD PNG
+            </button>
+        </div>
+
+        <div class="canvas-wrapper flex-1 bg-slate-950 border-2 border-slate-700 w-full relative rounded-xl" id="containerResult">
+            <canvas id="canvasResult"></canvas>
+            
+            <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-emerald-500/30 rounded-tl-lg pointer-events-none"></div>
+            <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-emerald-500/30 rounded-tr-lg pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-emerald-500/30 rounded-bl-lg pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-emerald-500/30 rounded-br-lg pointer-events-none"></div>
+
+            <div id="placeholderResult" class="text-center p-8 pointer-events-none absolute ">
+                <div class="w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-700 shadow-inner backdrop-blur-sm">
+                    <svg class="w-12 h-12 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
+                </div>
+                <h3 class="text-slate-400 font-bold text-sm mb-1">NO OPERATION SELECTED</h3>
+                <p class="text-slate-600 text-xs font-mono tracking-wider">Select a logic operation from the left panel</p>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="statusMessage" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-rose-500/90 text-white px-6 py-3 rounded-lg shadow-lg backdrop-blur text-sm font-bold hidden transition-all z-50 pointer-events-none">
+        Error Message
+    </div>
+
+    <script>
+        const canvasA = document.getElementById('canvasA');
+        const canvasB = document.getElementById('canvasB');
+        const canvasResult = document.getElementById('canvasResult');
+        const ctxA = canvasA.getContext('2d', { willReadFrequently: true });
+        const ctxB = canvasB.getContext('2d', { willReadFrequently: true });
+        const ctxResult = canvasResult.getContext('2d');
+
+        let imgAData = null;
+        let imgBData = null;
+
+        function handleUpload(e, canvas, ctx, placeholderId, resLabelId, containerId, callback) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const targetWidth = 600; 
+                    const scale = targetWidth / img.width;
+                    canvas.width = targetWidth;
+                    canvas.height = img.height * scale;
+                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    document.getElementById(placeholderId).classList.add('hidden');
+                    const container = document.getElementById(containerId);
+                    container.classList.add('active');
+                    
+                    const resLabel = document.getElementById(resLabelId);
+                    resLabel.innerText = `${img.width}x${img.height} px`;
+                    resLabel.classList.remove('text-indigo-300', 'bg-indigo-900/30');
+                    resLabel.classList.add('text-emerald-300', 'bg-emerald-900/30');
+
+                    callback();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('uploadA').addEventListener('change', (e) => {
+            handleUpload(e, canvasA, ctxA, 'placeholderA', 'resA', 'containerA', () => {
+                imgAData = ctxA.getImageData(0, 0, canvasA.width, canvasA.height);
+            });
+        });
+
+        document.getElementById('uploadB').addEventListener('change', (e) => {
+            handleUpload(e, canvasB, ctxB, 'placeholderB', 'resB', 'containerB', () => {
+                imgBData = ctxB.getImageData(0, 0, canvasB.width, canvasB.height);
+            });
+        });
+
+        function showMessage(msg) {
+            const el = document.getElementById('statusMessage');
+            el.innerText = "⚠ " + msg;
+            el.classList.remove('hidden', 'translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                el.classList.add('hidden', 'translate-y-10', 'opacity-0');
+            }, 3500);
+        }
+
+        function downloadImage() {
+            const opName = document.getElementById('opLabel').innerText;
+            const link = document.createElement('a');
+            link.download = `result_${opName}.png`;
+            link.href = canvasResult.toDataURL();
+            link.click();
+        }
+
+        function process(operation) {
+            if (!imgAData) {
+                showMessage("Input Citra A Kosong!");
+                return;
+            }
+            if (!imgBData && !['NOT_A'].includes(operation)) {
+                showMessage("Input Citra B Diperlukan!");
+                return;
+            }
+
+            const label = document.getElementById('opLabel');
+            label.innerText = operation.replace('_', ' ');
+            label.classList.remove('hidden');
+            label.classList.add('animate-pulse');
+            setTimeout(() => label.classList.remove('animate-pulse'), 500);
+
+            document.getElementById('placeholderResult').classList.add('hidden');
+            document.getElementById('downloadBtn').classList.remove('hidden');
+            document.getElementById('downloadBtn').classList.add('flex');
+
+            canvasResult.width = canvasA.width;
+            canvasResult.height = canvasA.height;
+
+            const resData = ctxResult.createImageData(canvasA.width, canvasA.height);
+            
+            let currentBDataRaw;
+            if (imgBData) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvasA.width;
+                tempCanvas.height = canvasA.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(canvasB, 0, 0, canvasA.width, canvasA.height);
+                currentBDataRaw = tempCtx.getImageData(0, 0, canvasA.width, canvasA.height).data;
+            }
+
+            const dataA = imgAData.data;
+            const dataRes = resData.data;
+
+            for (let i = 0; i < dataA.length; i += 4) {
+                const A = (dataA[i] + dataA[i+1] + dataA[i+2]) / 3 > 127 ? 1 : 0;
+                let B = 0;
+                if (currentBDataRaw) {
+                    B = (currentBDataRaw[i] + currentBDataRaw[i+1] + currentBDataRaw[i+2]) / 3 > 127 ? 1 : 0;
+                }
+
+                let resultBit = 0;
+
+                switch(operation) {
+                    case 'AND':    resultBit = (A & B); break;
+                    case 'OR':     resultBit = (A | B); break;
+                    case 'XOR':    resultBit = (A ^ B); break;
+                    case 'NAND':   resultBit = !(A & B); break;
+                    case 'NOR':    resultBit = !(A | B); break;
+                    case 'XNOR':   resultBit = (A === B) ? 1 : 0; break;
+                    case 'NOT_A':  resultBit = !A; break;
+                    case 'NOT_B':  resultBit = !B; break;
+                }
+
+                const pixelVal = resultBit ? 255 : 0;
+                dataRes[i] = pixelVal;   
+                dataRes[i+1] = pixelVal; 
+                dataRes[i+2] = pixelVal; 
+                dataRes[i+3] = 255;      
+            }
+
+            ctxResult.putImageData(resData, 0, 0);
+        }
+    </script>
+</body>
+</html>
